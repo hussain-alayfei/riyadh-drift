@@ -16,6 +16,11 @@ test('0 to 100 km/h takes 4 to 7 seconds in a straight line', () => {
 test('top speed is realistic', () => { const c = drive(createCar(), 60, I(1)); assert.ok(c.speed * 3.6 > 190 && c.speed * 3.6 < 290, `${c.speed * 3.6}`) })
 test('brakes from 100 km/h within 50 m and stops', () => { const c = at(27.78); let d = 0; drive(c, 6, (t, k) => I(0, 0, k.speed > 0.9 ? 1 : 0), k => { if (k.speed > 1) d = k.x }); assert.ok(d < 50 && d > 28, `${d}`); assert.ok(c.speed < 1) })
 test('stands still with no input', () => { const c = drive(createCar(), 5, I()); assert.ok(c.speed < 0.02) })
+for (const car of CARS) {
+  const start = v => { const c = createCar(0, 0, 0, car.phys); c.vx = c.u = c.speed = v; c.w = v / c.P.R; c.gear = 4; return c }, stop = (c, i) => { let d = null; drive(c, 9, () => i, k => { if (d === null && k.speed < 1) d = k.x }); return d }
+  test(`${car.id}: a held brake stops the car and keeps it there; pressed again it reverses`, () => { const c = start(27.78); drive(c, 8, I(0, 0, 1)); assert.ok(Math.abs(c.u) < 0.3, `${c.u}`); drive(c, 0.2, I()); drive(c, 2, I(0, 0, 1)); assert.ok(c.u < -2, `${c.u}`) })
+  test(`${car.id}: the brake wins over the gas, and Space alone stops the car on a straight`, () => { const b = stop(start(27.78), I(0, 0, 1)), g = stop(start(27.78), I(1, 0, 1)), h = stop(start(27.78), I(0, 0, 0, 1)); assert.ok(b < 41, `brake ${b}`); assert.ok(g !== null && g < b + 4, `with gas ${g}`); assert.ok(h !== null && h < 62, `Space ${h}`) })
+}
 test('reverses when brake is held at standstill, then drives forward again', () => { const c = drive(createCar(), 3, I(0, 0, 1)); assert.ok(c.u < -2, `${c.u}`); drive(c, 4, I(1)); assert.ok(c.u > 3, `${c.u}`) })
 test('left input turns left, right input mirrors it exactly', () => {
   const a = at(12), b = at(12); drive(a, 2, I(0.3, 1)); drive(b, 2, I(0.3, -1))

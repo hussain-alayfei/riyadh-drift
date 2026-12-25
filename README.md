@@ -25,8 +25,10 @@ It uses Chrome or Edge, which is already on every Windows PC. The first start ta
 
 | Key | What it does |
 |---|---|
-| W A S D or arrows | drive |
-| **Space** | handbrake: **this starts the drift** |
+| W or up arrow | gas |
+| **S or down arrow** | **brake**; the car stays still while you hold it. Let go and press again for reverse |
+| A D or left and right arrows | steer |
+| **Space** | handbrake: with A or D **this starts the drift**, straight ahead it slows the car |
 | N | day or night |
 | H | horn |
 | T | next music track |

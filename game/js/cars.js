@@ -49,7 +49,7 @@ export const CARS = [
     sound: { cyl: 8, idle: 850, redline: 7800, deep: 0.2, turbo: 0 },
     phys: {
       m: 1560, Iz: 2350, a: 1.25, b: 1.35, h: 0.45, tw: 1.6, R: 0.345, Iw: 3.6, muF: 1.3, muR: 1.2, peakF: 0.105, peakR: 0.115, peakK: 0.095,
-      gears: [3.9, 2.5, 1.78, 1.36, 1.06, 0.86, 0.7], final: 3.35, reverse: 3.4, torque: V8S, idle: 850, redline: 7800, brakeF: 14500, brakeR: 8000, handbrake: 6000,
+      gears: [3.9, 2.5, 1.78, 1.36, 1.06, 0.86, 0.7], final: 3.35, reverse: 3.4, torque: V8S, idle: 850, redline: 7800, brakeF: 14500, brakeR: 8000, bite: 1.05, handbrake: 6000,
       maxSteer: 0.8, drag: 0.6, limit: 80, roll: 190, inRate: 5.6, outRate: 9, rack: 9, slideSteer: 0.22, follow: [0.6, 0.36],
       power: 2.6, powerV: [7.5, 40], trail: 2.6, lift: 2, flick: 1, tidy: 0.12, ang: 0.38, angT: 0.34, hold: [6.8, 3.6, 9.5], keep: [0.84, 1.3, 62], floor: [6.5, 16],
       sus: [2.4, 0.42], lean: [0.0045, 0.0028], lag: 0.35, lat: 0.05, swing: 0.08,
