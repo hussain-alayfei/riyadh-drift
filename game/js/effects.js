@@ -1,0 +1,28 @@
+// Tyre smoke, sand dust and skid marks.
+import * as THREE from 'three'
+import { smoke } from './textures.js'
+export function createSmoke(scene, sunDir, N = 190) {
+  const q = new THREE.PlaneGeometry(1, 1), g = new THREE.InstancedBufferGeometry(); g.index = q.index; g.setAttribute('position', q.attributes.position); g.setAttribute('uv', q.attributes.uv)
+  const A = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4).setUsage(THREE.DynamicDrawUsage), B = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4).setUsage(THREE.DynamicDrawUsage); g.setAttribute('aPos', A); g.setAttribute('aLook', B); g.instanceCount = 0
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { map: { value: smoke() }, uL: { value: new THREE.Vector3(1, 1, 1) } }, vertexShader: `attribute vec4 aPos, aLook; varying vec2 vUv; varying vec3 vL; varying float vD;
+    void main(){ float a = aLook.x, c = cos(a), s = sin(a); vec2 p = mat2(c, s, -s, c) * position.xy * aPos.w; vec4 v = viewMatrix * vec4(aPos.xyz, 1.0); vD = -v.z; v.xy += p; gl_Position = projectionMatrix * v; float t = floor(aLook.w); vUv = (uv + vec2(mod(t, 2.0), floor(t / 2.0))) * 0.5; vL = vec3(aLook.y, aLook.z, uv.y); }`,
+    fragmentShader: `uniform sampler2D map; uniform vec3 uL; varying vec2 vUv; varying vec3 vL; varying float vD; void main(){ vec4 t = texture2D(map, vUv); float a = t.a * vL.x * smoothstep(0.8, 3.4, vD); if (a < 0.004) discard; vec3 sm = mix(vec3(0.36, 0.37, 0.41), vec3(1.0, 0.96, 0.90), clamp(0.12 + vL.z * 0.45 + (t.r - 0.45) * 1.25, 0.0, 1.0)), du = vec3(0.66, 0.55, 0.40) * (0.7 + 0.4 * vL.z); gl_FragColor = vec4(mix(sm, du, vL.y) * uL, a);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }` })
+  const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 20; scene.add(mesh); const P = [], cam = new THREE.Vector3(); let seed = 1; const R = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
+  return {
+    P, mesh, light(r, g, b) { m.uniforms.uL.value.set(r, g, b) }, spawn(x, y, z, vx, vz, power, dust = 0) { if (P.length >= N) P.shift(); P.push({ x: x + (R() - 0.5) * 0.3, y, z: z + (R() - 0.5) * 0.3, vx: vx * 0.32 + (R() - 0.5) * 1.3, vy: 0.5 + R() * 0.7, vz: vz * 0.32 + (R() - 0.5) * 1.3, s: 0.7 + R() * 0.45, g: 2.5 + power * 2.6 + R() * 0.9, t: 0, l: (1.3 + R() * 1.0) * (0.7 + power * 0.6), a: R() * 6.28, w: (R() - 0.5) * 1.3, o: 0.24 + 0.46 * power, d: dust, k: Math.floor(R() * 4) }) },
+    update(dt, camera) {
+      camera.getWorldPosition(cam); for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; p.t += dt; if (p.t > p.l) { P.splice(i, 1); continue } const f = Math.exp(-dt * 1.7); p.vx = p.vx * f + 0.55 * dt; p.vz *= f; p.vy *= Math.exp(-dt * 0.9); p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.s += p.g * dt * Math.exp(-p.t * 0.9); p.a += p.w * dt }
+      const S = P.map(p => [(p.x - cam.x) ** 2 + (p.y - cam.y) ** 2 + (p.z - cam.z) ** 2, p]).sort((a, b) => b[0] - a[0]); S.forEach(([, p], i) => { const t = p.t / p.l; A.setXYZW(i, p.x, p.y + p.s * 0.28, p.z, p.s); B.setXYZW(i, p.a, p.o * Math.min(1, p.t * 16) * (1 - t) ** 1.4, p.d, p.k + 0.1) }); g.instanceCount = S.length; if (S.length) { A.clearUpdateRanges(); A.addUpdateRange(0, S.length * 4); A.needsUpdate = true; B.clearUpdateRanges(); B.addUpdateRange(0, S.length * 4); B.needsUpdate = true }
+    },
+  }
+}
+export function createSkids(scene, N = 2600) {
+  const pos = new Float32Array(N * 12), al = new Float32Array(N * 4), g = new THREE.BufferGeometry(), idx = new Uint32Array(N * 6); for (let i = 0; i < N; i++) idx.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3], i * 6)
+  const pa = new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage), aa = new THREE.BufferAttribute(al, 1).setUsage(THREE.DynamicDrawUsage); g.setAttribute('position', pa); g.setAttribute('a', aa); g.setIndex(new THREE.BufferAttribute(idx, 1)); g.setDrawRange(0, 0)
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, side: THREE.DoubleSide, vertexShader: 'attribute float a; varying float v; varying vec3 w; void main(){ v = a; w = position; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }', fragmentShader: 'varying float v; varying vec3 w; void main(){ float k = 0.86 + 0.14 * sin(w.x * 3.1 + sin(w.z * 2.3)) * sin(w.z * 4.7); gl_FragColor = vec4(vec3(0.012), v * k); }' })
+  const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 3; scene.add(mesh); let n = 0, tot = 0; const last = {}
+  return { mesh, get total() { return tot }, clear() { n = tot = 0; g.setDrawRange(0, 0); for (const k in last) delete last[k] }, add(id, x, y, z, a, w = 0.21) { const p = last[id]; if (a < 0.03) { delete last[id]; return } if (!p) { last[id] = { x, y, z, a: 0 }; return } const dx = x - p.x, dz = z - p.z, l = Math.hypot(dx, dz); if (l < 0.22) return; if (l > 6) { last[id] = { x, y, z, a: 0 }; return } const nx = (-dz / l) * w / 2, nz = (dx / l) * w / 2, L0 = p.nx === undefined ? [nx, nz] : [p.nx, p.nz]; pos.set([p.x - L0[0], p.y + 0.016, p.z - L0[1], p.x + L0[0], p.y + 0.016, p.z + L0[1], x + nx, y + 0.016, z + nz, x - nx, y + 0.016, z - nz], n * 12); al.set([p.a, p.a, a, a], n * 4); pa.addUpdateRange(n * 12, 12); pa.needsUpdate = true; aa.addUpdateRange(n * 4, 4); aa.needsUpdate = true; n = (n + 1) % N; tot = Math.min(N, tot + 1); g.setDrawRange(0, tot * 6); last[id] = { x, y, z, a, nx, nz } }, flush() { pa.clearUpdateRanges(); aa.clearUpdateRanges() } }
+}

@@ -1,0 +1,18 @@
+// KAFD skywalks: five closed glass bridges between neighbouring towers, as crystal tubes of dark triangles in pale steel (photos/03_kafd/04 and 05).
+// The real network has many more; which towers these five join, and their height (11 m), are guesses that fit the buildings on the map.
+import * as K from './_kafd.js'
+const kit = typeof document === 'undefined' ? null : await import('./kit.js')
+const O = [-2022.29, 4321.2], W = p => [p[0] - O[0], p[1] - O[1]] // map metres to local (rot is 0)
+const LINES = [[[-2058, 4218], [-2063, 4262], [-2060, 4304]], [[-1942, 4236], [-1998, 4240], [-2050, 4212]], [[-1934, 4243], [-1946, 4280], [-1950, 4314]], [[-2047, 4330], [-2020, 4334], [-1994, 4327]], [[-1893, 4238], [-1868, 4246], [-1843, 4236]]].map(l => l.map(W)), H = 11, SEC = [[-1.7, 0], [1.7, 0], [2.9, 2.3], [1.9, 4.6], [-1.9, 4.6], [-2.9, 2.3]] // across, up
+export default {
+  id: 'kafd_skywalks', name_ar: 'ممرات كافد المعلقة', name_en: 'KAFD skywalks', lat: 24.7645, lon: 46.6405, height: H + 4.8, rot: 0, replaces: [], sources: ['https://en.wikipedia.org/wiki/King_Abdullah_Financial_District', 'https://commons.wikimedia.org/wiki/File:KAFD_67_large.jpg'], footprint: [],
+  materials: () => ({ kafd_skywalks_glass: kit.solid({ color: '#1d272d', rough: 0.12, metal: 0.75, glow: 0.35, glowColor: '#cfd9dc', env: 1.6 }), kafd_skywalks_steel: kit.solid({ color: '#a7adaf', rough: 0.4, metal: 0.5 }), kafd_skywalks_floor: kit.solid({ color: '#cfccc4', rough: 0.6, glow: 0.35, glowColor: '#fff0d8' }) }),
+  build(b, lod) {
+    const far = lod === 1, g = b('kafd_skywalks_glass'), s = far ? g : b('kafd_skywalks_steel'), f = far ? g : b('kafd_skywalks_floor')
+    for (const l of LINES) for (let q = 0; q < 2; q++) { const A = l[q], B = l[q + 1], len = Math.hypot(B[0] - A[0], B[1] - A[1]), m = far ? 3 : Math.max(2, Math.round(len / 4.4)), R = K.mix(A, B, 0.5), u = [(B[0] - A[0]) / len, (B[1] - A[1]) / len], C = (k, i) => { const e = SEC[i], sh = i === 2 || i === 5 ? 0.5 : 0, t = Math.max(0, Math.min(1, (k + sh) / m)), p = K.mix(A, B, t); return [p[0] + u[1] * e[0], H + e[1] + 0.5 * Math.sin(t * Math.PI), -(p[1] - u[0] * e[0])] } // corner row 2 and 5 is half a step further: that makes the triangles
+      for (let k = 0; k < m; k++) for (let i = 0; i < 6; i++) { const j = (i + 1) % 6, a = C(k, i), c = C(k + 1, i), d = C(k + 1, j), e = C(k, j), mid = K.at(K.mix(A, B, (k + 0.5) / m), H + 2.3), o = { out: mid }, buf = i === 0 ? f : g, z = far && i === 0 ? 3 : 1, col = z * (0.8 + 0.35 * ((k + i) % 2)), co2 = z * (1.15 - 0.35 * ((k + i) % 2)); if (i === 2 || i === 5) { K.face(buf, [a, c, e], col, o); K.face(buf, [c, d, e], co2, o) } else { K.face(buf, [a, c, d], col, o); K.face(buf, [a, d, e], co2, o) }
+        if (!far && i !== 0) { const n = K.unit(K.sub(K.mix(a, d, 0.5), mid)); K.bar(s, a, c, 0.16, 0.12, n); if (i !== 3) { K.bar(s, i === 2 || i === 5 ? c : a, i === 2 || i === 5 ? e : d, 0.16, 0.12, n); K.bar(s, a, e, 0.16, 0.12, n) } } }
+      if (!far) for (const [k, dir] of [[0, -1], [m, 1]]) if ((dir < 0) === (q === 0)) K.face(g, [0, 1, 2, 3, 4, 5].map(i => K.at(K.add([...K.mix(A, B, k / m), 0], [u[1] * SEC[i][0], -u[0] * SEC[i][0], 0]).slice(0, 2), H + SEC[i][1])), 0.7, { out: K.at(R, H + 2) }) // closed ends, inside the towers
+      if (q === 0 && len > 30) { const p = K.at(l[1], 0); if (far) s.box(p[0], 0, p[2], 1.4, H, 1.4, 0, 3); else { s.cyl(p[0], 0, p[2], 0.75, 0.55, H - 2, 10); K.strut(s, [p[0], H - 2.4, p[2]], K.at(K.mix(l[1], l[0], 0.08), H + 0.4), 0.6); K.strut(s, [p[0], H - 2.4, p[2]], K.at(K.mix(l[1], l[2], 0.08), H + 0.4), 0.6) } } } // a pier where the bridge bends
+  },
+}

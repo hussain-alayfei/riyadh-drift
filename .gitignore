@@ -1,0 +1,57 @@
+# older versions, work copy and notes stay on the owner's PC
+/game_v1/
+/next/
+/research/
+/photos/
+/photos_2020s/
+/old/
+/dist/
+/runtime/
+/*.jpg
+/*.png
+/*.mp3
+/*.mp4
+/*.lnk
+game/PROGRESS.md
+game/SPEC.md
+game/TOWERS_NEW.md
+game/KING_FAHD_BRIEF.md
+
+# made again by the tools
+game/tools/map/cache/
+game/tools/map/out/
+__pycache__/
+*.log
+
+# only the library files the game loads, so that a copy of this repository runs without npm install
+game/node_modules/*
+!game/node_modules/three/
+!game/node_modules/@dimforge/
+game/node_modules/three/*
+!game/node_modules/three/package.json
+!game/node_modules/three/LICENSE
+!game/node_modules/three/build/
+game/node_modules/three/build/*
+!game/node_modules/three/build/three.module.js
+!game/node_modules/three/build/three.core.js
+!game/node_modules/three/examples/
+game/node_modules/three/examples/*
+!game/node_modules/three/examples/jsm/
+game/node_modules/three/examples/jsm/*
+!game/node_modules/three/examples/jsm/loaders/
+game/node_modules/three/examples/jsm/loaders/*
+!game/node_modules/three/examples/jsm/loaders/GLTFLoader.js
+!game/node_modules/three/examples/jsm/utils/
+game/node_modules/three/examples/jsm/utils/*
+!game/node_modules/three/examples/jsm/utils/BufferGeometryUtils.js
+!game/node_modules/three/examples/jsm/utils/SkeletonUtils.js
+!game/node_modules/three/src/
+game/node_modules/three/src/*
+!game/node_modules/three/src/extras/
+game/node_modules/three/src/extras/*
+!game/node_modules/three/src/extras/lib/
+
+# keys and local settings
+.env*
+*.pem
+.claude/

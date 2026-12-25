@@ -1,0 +1,30 @@
+# Licences and credits
+
+| Part | Who | Licence |
+|---|---|---|
+| Streets, names, building outlines (`game/levels`, `game/data`) | © OpenStreetMap contributors | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The game shows this credit on screen: keep it there |
+| three.js 0.188 (`game/node_modules/three`) | three.js authors | MIT, text in that folder |
+| Rapier 0.21 (`game/node_modules/@dimforge/rapier3d-compat`) | Dimforge | Apache 2.0, text in that folder |
+| IBM Plex Sans Arabic (`game/assets/fonts`) | IBM Corp. | [SIL Open Font License 1.1](https://openfontlicense.org) |
+| Node.js (`runtime/node.exe`, only in the download from Releases) | Node.js contributors | MIT, see below |
+| Cars, people, buildings, sounds, music and code | made for this game | belongs to the owner of this repository |
+
+No real brands, logos or number plates are used. The towers are modelled after public photos; their owners have nothing to do with this game.
+
+## Node.js
+
+Copyright Node.js contributors. All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+The licences of the parts inside Node.js: https://github.com/nodejs/node/blob/v24.x/LICENSE

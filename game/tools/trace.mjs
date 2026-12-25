@@ -1,0 +1,5 @@
+import { createCar, stepCar, move } from '../js/car-physics.js'
+const D = 57.2958, go = (name, v, f, T = 6) => { const c = createCar(); c.vx = v; c.w = v / 0.338; c.gear = v > 12 ? 2 : 1; let o = name + '\n'; for (let i = 0; i <= T * 120; i++) { if (i % 60 === 0) o += `  t${(i / 120).toFixed(1)} km/h ${(c.speed * 3.6).toFixed(0)} beta ${(c.beta * D).toFixed(0)} yaw/s ${(c.r * D).toFixed(0)} steer ${(c.steer * D).toFixed(0)} spin ${c.spin.toFixed(2)} g${c.gear} rpm ${c.rpm.toFixed(0)} sR ${c.slipR.toFixed(1)}\n`; stepCar(c, f(i / 120), 1 / 120); move(c, 1 / 120) } console.log(o) }
+const I = (throttle, steer, brake = 0, handbrake = 0) => ({ throttle, steer, brake, handbrake })
+go('hb 47', 13, t => I(1, 1, 0, t < .45 ? 1 : 0)); go('hb 68', 19, t => I(1, 1, 0, t < .45 ? 1 : 0)); go('hb 90 half', 25, t => I(.7, t < 1.5 ? 1 : .4, 0, t < .45 ? 1 : 0))
+go('corner .6', 14, t => I(.18, .6), 3); go('corner full no throttle', 20, t => I(0, 1), 3); go('launch', 0, t => I(1, 0), 4); go('full lock launch', 0, t => I(1, 1), 5)

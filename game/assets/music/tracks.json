@@ -1,0 +1,71 @@
+[
+ {
+  "id": "drift",
+  "ar": "هجولة",
+  "file": "drift.ogg",
+  "bpm": 145,
+  "root": 66,
+  "scale": [
+   0,
+   3,
+   5,
+   7,
+   10
+  ],
+  "loop": [
+   0.25,
+   106.181042
+  ],
+  "layer": "drift_layer.ogg",
+  "layerLoop": [
+   0.25,
+   13.491375
+  ]
+ },
+ {
+  "id": "riyadh",
+  "ar": "سامري الليل",
+  "file": "riyadh.ogg",
+  "bpm": 106,
+  "root": 62,
+  "scale": [
+   0,
+   3,
+   5,
+   7,
+   10
+  ],
+  "loop": [
+   0.25,
+   127.042458
+  ],
+  "layer": "riyadh_layer.ogg",
+  "layerLoop": [
+   0.25,
+   18.363208
+  ]
+ },
+ {
+  "id": "night",
+  "ar": "طريق الليل",
+  "file": "night.ogg",
+  "bpm": 92,
+  "root": 69,
+  "scale": [
+   0,
+   3,
+   5,
+   7,
+   10
+  ],
+  "loop": [
+   0.25,
+   125.467396
+  ],
+  "layer": "night_layer.ogg",
+  "layerLoop": [
+   0.25,
+   21.119563
+  ]
+ }
+]

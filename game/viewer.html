@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Riyadh Drift: one piece</title>
+<style>html,body{margin:0;height:100%;background:#222}canvas{display:block;width:100vw;height:100vh}@font-face{font-family:Plex;src:url(assets/fonts/IBMPlexSansArabic-Bold.ttf);font-weight:700}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/","@dimforge/rapier3d-compat":"./node_modules/@dimforge/rapier3d-compat/dist/rapier.mjs"}}</script></head><body><canvas id="view"></canvas>
+<script type="module">
+import * as THREE from 'three'
+import { Buf } from './js/buf.js'
+import { NIGHT, setNight, onNight } from './js/shared.js'
+import { skyMaterial } from './js/sky.js'
+const qs = new URLSearchParams(location.search), num = (k, d) => (qs.has(k) ? qs.get(k).split(',').map(Number) : d), A = (window.__APP__ = { ready: false, errors: [], log: {}, frameTimes: [] }); addEventListener('error', e => A.errors.push(e.message)); addEventListener('unhandledrejection', e => A.errors.push(String(e.reason?.stack || e.reason)))
+await document.fonts.load('700 40px Plex', 'ابج')
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('view'), antialias: true, stencil: true }); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.94; r.shadowMap.enabled = true; { const e = r.getContext().getExtension('WEBGL_debug_renderer_info'); A.gpu = e ? r.getContext().getParameter(e.UNMASKED_RENDERER_WEBGL) : '' }
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(+(qs.get('fov') || 45), 1, 0.1, 6000), az = (237 * Math.PI) / 180, el = (36.8 * Math.PI) / 180, sunDir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el))
+const size = +(qs.get('size') || 60), sun = new THREE.DirectionalLight(0xffeed4, 4.5), hemi = new THREE.HemisphereLight(0xc3d0e0, 0xbfa684, 0.9); sun.position.copy(sunDir).multiplyScalar(size * 4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -size, right: size, top: size, bottom: -size, near: 1, far: size * 9 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05; scene.add(sun, hemi)
+const sm = skyMaterial(sunDir), sky = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), sm); sky.frustumCulled = false; sky.renderOrder = -10; scene.add(sky)
+const pm = new THREE.PMREMGenerator(r), es = new THREE.Scene(), em = skyMaterial(sunDir); em.uniforms.disc.value = 0; em.uniforms.gnd.value = 1; const eq = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), em); es.add(eq); const env = (scene.environment = pm.fromScene(es, 0, 0.1, 10).texture); scene.environmentIntensity = 0.42
+const g = new THREE.Mesh(new THREE.CircleGeometry(3000, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: qs.get('ground') || '#8b8781', roughness: 0.95 })); g.receiveShadow = true; g.position.y = -0.01; scene.add(g)
+onNight(v => { sun.intensity = 4.5 * (1 - v) + 0.12 * v; hemi.intensity = 0.9 * (1 - v) + 0.10 * v; scene.environmentIntensity = 0.42 * (1 - v) + 0.03 * v; void v })
+const st = { cam: num('cam', [35, 15, 60]), t: num('t', [0, 5, 0]) }, fns = [], ctx = { THREE, scene, camera, renderer: r, params: qs, Buf, NIGHT, env, sunDir, onFrame: f => fns.push(f) }
+const place = () => { const [a, e, d] = st.cam, R = Math.PI / 180, [x, y, z] = st.t; camera.position.set(x + Math.sin(a * R) * Math.cos(e * R) * d, y + Math.sin(e * R) * d, z + Math.cos(a * R) * Math.cos(e * R) * d); camera.lookAt(x, y, z) }
+A.set = o => { if (o.night != null) setNight(o.night); if (o.cam) st.cam = o.cam; if (o.t) st.t = o.t; if (o.fov) { camera.fov = o.fov; camera.updateProjectionMatrix() } place() }
+if (qs.has('landmark')) { const m = (await import(`./js/landmarks/${qs.get('landmark')}.js`)).default, B = {}, mats = m.materials(); m.build(k => (B[k] ||= new Buf()), +(qs.get('lod') || 0)); let tris = 0; for (const k in B) { if (!mats[k]) A.errors.push('no material for ' + k); const q = new THREE.Mesh(B[k].geo(), mats[k]); q.castShadow = q.receiveShadow = true; scene.add(q); tris += B[k].i.length / 3 } A.log.tris = tris }
+else if (qs.has('m')) await (await import('./' + qs.get('m'))).preview(ctx)
+const fit = () => { r.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix() }; addEventListener('resize', fit); fit(); A.set({ night: +(qs.get('night') || 0) }); Object.assign(A, { scene, camera, renderer: r, THREE })
+let last = 0; const loop = t => { requestAnimationFrame(loop); const dt = Math.min(0.05, (t - last) / 1000 || 0.016); A.frameTimes.push(t - last); if (A.frameTimes.length > 600) A.frameTimes.shift(); last = t; for (const f of fns) f(dt, t / 1000); r.render(scene, camera); A.info = { calls: r.info.render.calls, tris: r.info.render.triangles } }
+requestAnimationFrame(loop); setTimeout(() => (A.ready = true), 300)
+</script></body></html>

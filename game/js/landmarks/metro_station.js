@@ -1,0 +1,24 @@
+// An open station of Line 1 in the north (Dr. Sulaiman Al Habib, SAB): two side platforms on the viaduct, walls of metal sheet with round holes, a lens-shaped roof, closed bridges to the doors.
+// No photo of these two stations was found. This is the prototype type: the architects' description (perkinswill.com/project/riyadh-metro-prototype-stations) and a photo of Jarir
+// District station (virtual trip, 2025). GUESSED: all sizes except the platform length (long enough for the 75.7 m train) and the platform height (floor of the train, 1.13 m).
+import { KIND as K, quad, box } from './_metro.js'
+const METAL = [0.42, 0.385, 0.32], PALE = [0.72, 0.70, 0.65], FLOOR = [0.42, 0.41, 0.39], GLASS = [0.03, 0.04, 0.045]
+export const OPEN = { half: 42, wide: 8.4, floor: 1.13, low: 5.35 }
+/** q = { x, y, z (rail), a }: middle of the station; doors: [x, y, a, ...] in level metres */
+export function buildOpen(b, q, doors, far) {
+  const c = Math.cos(q.a), s = Math.sin(q.a), z = q.z, H = OPEN.half, W = OPEN.wide, P = (u, v, h) => [q.x + u * c - v * s, h, -(q.y + u * s + v * c)], D = (u, h, v) => [u * c - v * s, h, -(u * s + v * c)]
+  const bx = (u, v, h, su, sh, sv, kind, col, f = 63) => { const p = P(u, v, h); box(b, p[0], h, p[2], su, sh, sv, q.a, kind, col, f) }, face = (pts, n, uv, kind, col) => quad(b, pts.map(p => P(...p)), Array.isArray(n[0]) ? n.map(m => D(...m)) : D(...n), uv, kind, col)
+  for (const v of [1, -1]) {
+    const in0 = 3.6, top = z + OPEN.floor, m = v * (in0 + W) / 2; bx(0, m, top - 0.24, 2 * H, 0.24, W - in0, K.plain, FLOOR); if (!far) face([[-H, v * (in0 + 0.3), top + 0.012], [H, v * (in0 + 0.3), top + 0.012], [H, v * (in0 + 0.5), top + 0.012], [-H, v * (in0 + 0.5), top + 0.012]], [0, 1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], K.paint, [0.62, 0.40, 0.04])
+    // side wall: sheet with holes, leaning out a little, glass above it
+    const h0 = z - 2.5, h1 = z + 2.2, h2 = z + 4.4, w0 = W - 0.1, w1 = W + 0.35; for (const [k, t] of far ? [[1, 0]] : [[1, 0], [-1, 0.12]]) face([[-H, v * (w0 - t), h0], [H, v * (w0 - t), h0], [H, v * (w1 - t), h1], [-H, v * (w1 - t), h1]], [0, -0.1 * k, v * k], [[0, 0], [2 * H, 0], [2 * H, 4.7], [0, 4.7]], K.holes, METAL)
+    for (const k of far ? [1] : [1, -1]) face([[-H + 2, v * w1, h1], [H - 2, v * w1, h1], [H - 6, v * w1, h2], [-H + 6, v * w1, h2]], [0, 0, v * k], [[0, 0], [2 * H, 0], [2 * H, 2.2], [0, 2.2]], K.glass, GLASS); bx(0, v * (W - 1.7), h0 - 0.02, 2 * H, 0.1, 3.4, K.plain, FLOOR, 32)
+    if (!far) { for (let u = -H + 7; u <= H - 7; u += 9.33) { bx(u, v * (W - 0.5), top, 0.34, h2 - top + 0.8, 0.34, K.paint, PALE, 15); bx(u, v * 6.4, z - 1.9, 0.6, 1.8, 3.6, K.plain, [0.5, 0.46, 0.39]) } for (let u = -30; u <= 30; u += 12) bx(u, v * (W - 1.5), top, 2, 0.45, 0.5, K.steel, [0.5, 0.5, 0.5]); bx(0, v * 5.9, z + 5.0, 2 * H - 16, 0.08, 0.35, K.strip, [0.8, 0.8, 0.8], 32) }
+    for (const e of [1, -1]) bx(e * H, m, z - 2.5, 0.2, 4.7, W - in0, K.holes, METAL)
+  }
+  // the roof: a lens in plan, pointed over both ends, higher in the middle, with a thin round rim
+  const n = far ? 8 : 24, m = far ? 2 : 6, E = H + 7, half = u => (W + 2.6) * Math.max(0, 1 - Math.abs(u / E) ** 2.4) ** 0.62, R = (u, f, d = 0) => { const w = half(u), y = f * w, k = 1 - (Math.abs(u) / E) ** 2; return [u, y, z + 4.7 + 2.5 * k * (1 - 0.75 * f * f) + 0.6 * (Math.abs(u) / E) ** 3 - d] }, g = (u, f, k) => { const w = half(u) || 1, dv = (-2 * 0.75 * 2.5 * (1 - (u / E) ** 2) * f) / w; const l = Math.hypot(dv, 1); return [0, k / l, (-dv * k) / l] }
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const u0 = -E + (2 * E * i) / n, u1 = u0 + (2 * E) / n, f0 = -1 + (2 * j) / m, f1 = f0 + 2 / m, uv = [[u0, f0 * 9], [u1, f0 * 9], [u1, f1 * 9], [u0, f1 * 9]]; for (const [k, d] of [[1, 0], [-1, 0.38]]) face([R(u0, f0, d), R(u1, f0, d), R(u1, f1, d), R(u0, f1, d)], [g(u0, f0, k), g(u1, f0, k), g(u1, f1, k), g(u0, f1, k)], uv, k > 0 ? K.shell : K.facet, k > 0 ? PALE : [0.62, 0.56, 0.46]); if (j === 0 || j === m - 1) { const f = j ? 1 : -1; face([R(u0, f, 0.38), R(u1, f, 0.38), R(u1, f), R(u0, f)], [0, 0, f], [[u0, 200], [u1, 200], [u1, 200.4], [u0, 200.4]], K.shell, PALE) } }
+  // closed bridges from the station to the stair house of every door, high enough for lorries
+  for (let i = 0; i + 2 < doors.length; i += 3) { const X = doors[i] - Math.cos(doors[i + 2]) * 3.9 - q.x, Y = doors[i + 1] - Math.sin(doors[i + 2]) * 3.9 - q.y, u = X * c + Y * s, v = Y * c - X * s, sg = Math.sign(v) || 1, u1 = Math.max(-H + 3, Math.min(H - 3, u)), v0 = sg * (W - 0.3), du = u - u1, dv = v - v0, L = Math.hypot(du, dv); if (L < 2 || L > 90) continue; const mid = P(u1 + du / 2, v0 + dv / 2, 0), an = q.a + Math.atan2(dv, du); box(b, mid[0], OPEN.low, mid[2], L, 3.3, 3.8, an, K.holes, METAL, 3); box(b, mid[0], OPEN.low, mid[2], L, 3.3, 3.8, an, K.paint, METAL.map(v => v * 0.8), 48) }
+}

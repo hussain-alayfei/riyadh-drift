@@ -1,0 +1,5 @@
+# files are stored exactly as they are
+* -text
+*.cmd -text
+*.glb binary
+*.bin binary

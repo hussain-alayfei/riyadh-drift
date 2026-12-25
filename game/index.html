@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>درفت الرياض</title>
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/","@dimforge/rapier3d-compat":"./node_modules/@dimforge/rapier3d-compat/dist/rapier.mjs"}}</script></head>
+<body class="menu busy">
+<canvas id="view" aria-label="لعبة تفحيط في شوارع الرياض"></canvas>
+<div id="hud" aria-hidden="true">
+  <div id="score"><b id="total">0</b><span>أفضل تفحيطة <i id="best">0</i></span></div>
+  <div id="street"></div>
+  <div id="mirror"></div>
+  <div id="say" role="status"></div>
+  <div id="drift"><svg viewBox="0 0 220 120"><path class="tr" d="M20 108A90 90 0 0 1 200 108"/><path id="arc" class="ar" pathLength="100" d="M20 108A90 90 0 0 1 200 108"/></svg><b id="run">0</b><span id="mult">×1</span><em id="deg">0°</em></div>
+  <div id="toast" role="status"></div>
+  <div id="heat"><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="caught" role="alert"><b></b><p></p></div>
+  <div id="map"><canvas id="mini" width="440" height="440"></canvas></div>
+  <div id="speed"><b id="kmh">0</b><span>كم/س</span><i id="gear">1</i><div id="rev"><u></u></div></div>
+</div>
+<main id="menu">
+  <section id="where">
+    <div class="sign"><h1 id="lvAr"></h1><p id="lvEn" lang="en" dir="ltr"></p><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 112C32 66 52 44 92 38M92 38 70 16M92 38 72 62"/></svg></div>
+    <fieldset id="streets"><legend>الشارع</legend></fieldset>
+    <button id="go" disabled><span>جاري التجهيز</span><i id="bar"></i></button>
+    <fieldset id="time"><legend>الوقت</legend>
+      <label><input type="radio" name="time" value="0"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>نهار</span></label>
+      <label><input type="radio" name="time" value="1"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg>ليل</span></label></fieldset>
+  </section>
+  <section id="garage">
+    <div class="car"><button id="prev" aria-label="السيارة السابقة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button><h2><b id="carAr"></b><span id="carEn" lang="en" dir="ltr"></span></h2><button id="next" aria-label="السيارة التالية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button></div>
+    <fieldset id="paint"></fieldset>
+  </section>
+  <section id="sound"><label>الموسيقى<input id="v-music" type="range" min="0" max="1" step="0.05"></label><label>صوت السيارة<input id="v-effects" type="range" min="0" max="1" step="0.05"></label><button id="track">بدّل المقطع: <span id="trackName">التالي</span></button></section>
+  <p id="keys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> سواقة</span><span><kbd>Space</kbd> تفحيط (فرامل اليد)</span><span><kbd>N</kbd> ليل ونهار</span><span><kbd>C</kbd> الكاميرا</span><span><kbd>H</kbd> بوري</span><span><kbd>T</kbd> مقطع ثاني</span><span><kbd>R</kbd> رجوع للشارع</span><span><kbd>M</kbd> الصوت</span><span><kbd>Esc</kbd> وقوف</span></p>
+  <button id="quit" hidden>إغلاق اللعبة</button>
+</main>
+<footer>الخريطة: <span dir="ltr">© OpenStreetMap contributors</span></footer>
+<script type="module" src="js/main.js"></script>
+</body></html>

@@ -1,0 +1,93 @@
+// Boulevard Riyadh City, the screen street ("the Square"): black buildings with very large lit screens, a 60 m tower, thin screen pillars.
+// Outlines from OpenStreetMap (ways below). Looks from photos_2020s/boulevard 01, 02, 03, 07. The round plaza is from the map, but its screens and the pillars beside the globe follow photo 07 only roughly. Guesses: every height, which wall has which screen, the
+// exact places of the pillars, and the tower's west end (made wider than on the map so that it looks like photo 02).
+// The screens play our own moving pictures: light trails, Najdi triangles, silk, sparks and a few words. No adverts, no shop names.
+import * as K from './_kafd.js'
+import * as P from './_places.js'
+const inPage = typeof document !== 'undefined', [THREE, kit, TX, SH] = inPage ? await Promise.all([import('three'), import('./kit.js'), import('../textures.js'), import('../shared.js')]) : []
+export const uTime = { value: 0 } // main.js moves it
+const A = [[71.8, -20], [76.3, -12.3], [72.9, -4.4], [39.5, 6.7], [34.6, 9], [36.2, 11.9], [29.4, 15.5], [27.2, 11.8], [21.3, 1.7], [36.1, -7]] // 1218662281, north side, east
+const B = [[16, -17.7], [11.6, -29.4], [9.3, -34.8], [16.2, -37.8], [17.6, -35], [26, -38.6], [49.7, -53.5], [57.4, -50.5], [61.9, -42.5], [33.1, -23.8]] // ...282, south side, east
+const C = [[-6.8, -9.6], [-19.9, -8.2], [-58.6, 3.4], [-93.4, -10.8], [-86.8, -24.8], [-60.6, -12.6], [-29.6, -21.8], [-14.7, -23.4], [-6.6, -26.5], [-7.4, -29.5], [0.2, -31.9], [2.4, -26.1], [6.8, -14.4]] // ...283, south side, west
+const D = [[-46.5, 54.8], [-44.3, 53.4], [-41.8, 44.7], [2.1, 17], [8.4, 9.3], [13, 6.6], [18.9, 16.5], [21, 20], [13.7, 24.4], [12.2, 22.6], [7.2, 28.4], [-31.3, 54.1], [-37, 85.6], [-41.2, 84.7], [-52.1, 82.6]] // ...284, north side, west
+const I = [[-15.8, 2.4], [-12.6, 10.3], [-40.9, 28.4], [-60.5, 33.7], [-65.1, 25.1], [-49.9, 12.8]] // 1218658190, the island in the middle
+const T1 = [[67, -22], [49.5, -12.5], [45, -22], [62.5, -31.5]], T2 = [[-75.7, 37.6], [-77.6, 33.3], [-66.4, 26.7], [-62.9, 34]] // ...189 and ...191
+// the round plaza between the street and the glass globe: 1218662287, ...288, ...289, ...286
+const E1 = [[86.4, -50.8], [78.3, -49.9], [77.2, -62.8], [78.6, -69.4], [82.3, -78.5], [85.7, -83.9], [91.2, -90.4], [98.3, -96.3], [105.8, -100.9], [112.2, -103.4], [120.2, -105], [121.6, -98.1], [115.5, -96.9], [109.8, -94.8], [101.2, -89.8], [93.8, -82.6], [89.8, -75.8], [87.1, -69.9], [86.1, -64.3], [86, -57.6]]
+const E2 = [[133, -97], [135, -104.2], [141.4, -102.3], [148.3, -98.4], [155, -93.4], [160, -88.1], [153.7, -83], [148.5, -88], [142.7, -92.3], [137.9, -95.1]], E4 = [[87.4, -28.6], [93.1, -33.2], [96.5, -29.4], [100.8, -26.1], [104.2, -23.7], [108.4, -21.7], [113.5, -19.7], [111.4, -12.6], [105.8, -14.1], [99.1, -18], [92.9, -22.8]]
+const E3 = [[169.5, -62.6], [169.5, -52.9], [168.1, -46.4], [166.1, -40], [162.4, -32.6], [156.7, -26.6], [149, -19.6], [141.3, -15.6], [130.5, -12.8], [129.5, -20.3], [138, -22.4], [143.3, -25.2], [148.4, -29.1], [153.1, -33.6], [156.1, -37.8], [158.8, -42.4], [160.5, -47.7], [161.8, -54.6], [161.7, -62.2], [160.7, -69.9], [168.1, -71.6]]
+const flat = (deg, half, R, o = 1) => { const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), x = 123 + R * c, y = -58 + R * s; return [[x + o * s * half, y - o * c * half], [x - o * s * half, y + o * c * half]] } // a flat screen in front of the round wall, outside (o = 1) or inside (-1)
+const BLOCKS = [[E1, 14.5], [E2, 14.5], [E3, 14.5], [E4, 13], [A, 19], [B, 21], [C, 20], [D, 18.5], [I, 13]], TOWERS = [[T1, 60], [T2, 34]]
+// ring, edge, start and end along it (0..1), bottom, top, programme, lies on the shiny floor
+const SCREENS = [
+  [flat(213, 11, 51), 0, 0, 1, 6, 16.5, 0], [flat(243, 12, 51), 0, 0, 1, 6, 17.5, 4], [flat(292, 10, 51), 0, 0, 1, 6, 17.5, 0], [flat(317, 9, 51), 0, 0, 1, 6, 16, 1], [flat(4, 11, 51), 0, 0, 1, 6, 16, 3], [flat(40, 11, 51), 0, 0, 1, 6, 16, 0],
+  [flat(203, 8, 35.5, -1), 0, 0, 1, 6, 16, 2], [flat(243, 9, 40, -1), 0, 0, 1, 6, 15.5, 1], [flat(305, 8, 41, -1), 0, 0, 1, 6, 16, 3], [flat(13, 9, 37.5, -1), 0, 0, 1, 6, 16, 0], [flat(52, 10, 37.5, -1), 0, 0, 1, 6, 16, 4], [flat(122, 7, 38, -1), 0, 0, 1, 6, 15, 0],
+  [A, 9, 0.03, 0.45, 6.6, 17.6, 0], [A, 9, 0.5, 0.8, 6.6, 21.5, 2], [A, 8, 0.06, 0.94, 6.6, 16.8, 3], [B, 8, 0.04, 0.3, 6.8, 19.6, 1], [B, 8, 0.34, 0.66, 6.8, 17.6, 4], [B, 8, 0.7, 0.97, 6.8, 23, 2], [B, 9, 0.06, 0.94, 6.8, 18.6, 0],
+  [C, 12, 0.08, 0.92, 6.6, 18.4, 3], [C, 0, 0.06, 0.9, 6.6, 22, 2], [C, 1, 0.03, 0.34, 6.6, 18.2, 1], [C, 1, 0.38, 0.62, 6.6, 18.2, 0], [C, 1, 0.66, 0.97, 6.6, 22.5, 4], [C, 3, 0.06, 0.94, 6.6, 20.5, 0], [C, 2, 0.05, 0.42, 6.6, 17.5, 0],
+  [D, 2, 0.02, 0.25, 6.4, 17, 4], [D, 2, 0.29, 0.6, 6.4, 20.5, 0], [D, 2, 0.64, 0.98, 6.4, 17, 2], [D, 3, 0.08, 0.92, 6.4, 17, 1], [D, 14, 0.04, 0.52, 6.6, 20, 0],
+  [I, 0, 0.05, 0.95, 5.6, 16.5, 2], [I, 1, 0.04, 0.45, 5.6, 12.4, 3], [I, 1, 0.52, 0.96, 5.6, 12.4, 0], [I, 3, 0.05, 0.95, 5.6, 16, 0], [I, 5, 0.04, 0.46, 5.6, 12.4, 1], [I, 5, 0.52, 0.96, 5.6, 15, 4], [I, 4, 0.08, 0.92, 5.6, 12.4, 0],
+  [T1, 1, 0.07, 0.93, 21, 57.5, 0], [T1, 2, 0.06, 0.94, 21, 57.5, 0], [T1, 3, 0.07, 0.93, 21, 57.5, 2], [T1, 0, 0.3, 0.9, 26, 57.5, 3], [T2, 0, 0.08, 0.92, 9, 32.5, 0], [T2, 1, 0.08, 0.92, 9, 32.5, 1], [T2, 2, 0.08, 0.92, 9, 32.5, 4]]
+const PILLARS = [[-57, 70, 38], [-55.3, 63, 44], [-53.4, 56.4, 36], [-49.6, 48.6, 30], [-66.5, 3.4, 30], [-74, 0.4, 36], [-81.5, -2.8, 44], [-89, -6, 38], [92, -160, 27], [87, -149, 33], [82.4, -138, 30], [77.7, -127, 25], [130.5, -143.5, 26], [125.8, -132.5, 32], [121, -121.5, 34], [114.5, -111.5, 28]] // x, y, height
+const edge = ([R, i, f0, f1]) => { const a = R[i], b = R[(i + 1) % R.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l]; return { p: K.mix(a, b, f0), q: K.mix(a, b, f1), n, w: l * (f1 - f0) } }
+export default {
+  uTime, id: 'boulevard_screens', name_ar: 'شارع الشاشات في البوليفارد', name_en: 'Boulevard screen street', lat: 24.76925, lon: 46.6034, height: 60, rot: 0, replaces: [1218662281, 1218662282, 1218662283, 1218662284, 1218662286, 1218662287, 1218662288, 1218662289, 1218658189, 1218658190, 1218658191],
+  sources: ['https://www.openstreetmap.org/way/1218662283', 'https://commons.wikimedia.org/wiki/Category:Boulevard_Riyadh_City', 'https://unsplash.com/ (photos_2020s/boulevard/07.jpg, MUHAMMAD KAMRAN KHAN)'],
+  footprint: C, walls: [A, B, C, D, E1, E2, E3, E4, I, T1, T2, ...PILLARS.map(([x, y]) => [[x + 1.2, y - 1.2], [x + 1.2, y + 1.2], [x - 1.2, y + 1.2], [x - 1.2, y - 1.2]])], // one closed line for each building: the street stays open
+  materials() {
+    const [wc, w] = TX.canvas(1024), words = ['الرياض', 'هجولة', 'البوليفارد', 'ليل الرياض']; w.textAlign = 'center'; w.textBaseline = 'middle'; w.fillStyle = '#fff'; w.direction = 'rtl'; words.forEach((s, i) => { let z = 190; do { w.font = `700 ${z}px Plex, Arial`; z -= 6 } while (w.measureText(s).width > 960); w.fillText(s, 512, i * 256 + 122) }); const uWords = { value: TX.tex(wc, { repeat: false }) }
+    const uniforms = () => ({ ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uTime, uNight: SH.NIGHT, uWords })
+    return {
+      boulevard_screens_black: K.skin({ w: 9.6, h: 9.6, n: 512, glow: 0, env: 1.5, seed: 61, base: { c: '#0c0d0f', r: 0.6, m: 0 } }, (p, R) => { for (let j = 0; j < 8; j++) for (let i = 0; i < 4; i++) p.rect(i * 2.4 + 0.02, j * 1.2 + 0.02, 2.36, 1.16, { c: '#202327', k: 0.85 + R() * 0.3, r: 0.16 + R() * 0.12, m: 0.35, n: [(R() - 0.5) * 0.03, (R() - 0.5) * 0.03] }) }),
+      boulevard_screens_shop: P.shops(),
+      boulevard_screens_trim: kit.solid({ color: '#ffffff', rough: 0.55, env: 1 }),
+      boulevard_screens_led: new THREE.ShaderMaterial({ fog: true, vertexColors: true, uniforms: uniforms(), vertexShader: `varying vec2 m; varying vec3 S; varying float sd;
+        #include <fog_pars_vertex>
+        void main(){ m = uv; S = normal; sd = color.r; vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mvPosition;
+        #include <fog_vertex>
+        }`, fragmentShader: `uniform float uTime, uNight; uniform sampler2D uWords; varying vec2 m; varying vec3 S; varying float sd;
+        #include <common>
+        #include <fog_pars_fragment>
+        ${P.GLSL}
+        vec3 led(vec2 m, vec2 S, float sd, float t){ float kind, th, fade; show(floor(sd), t, kind, th, fade); float z = fract(sd); vec3 a, b, c, o; theme(th, a, b, c); vec2 dx = dFdx(m), dy = dFdy(m);
+          if (kind < 0.5) { o = a * (0.15 + 0.55 * vn(m * 0.12 + t * 0.1)); float C = floor(m.x / 5.0), hi = max(1.0, floor(S.y / 9.0)); for (int q = 0; q < 18; q++) { float i = float(q / 6) - 1.0 + C, j = i * 7.0 + float(q - (q / 6) * 6) * 1.7 + z * 50.0, k = h1(j), l = h1(j + 0.31), tr = t * (0.09 + 0.08 * k) + l, n = floor(tr), life = fract(tr) * 1.7, x0 = (i + h1(j + 0.7 + n)) * 5.0, d = (h1(j + 0.11) < 0.5 ? -1.0 : 1.0) * (1.6 + 3.3 * k), s = (m.x - x0) / d, H = min(S.y, 13.0) * (0.3 + 0.65 * h1(j + n)), y = H * 4.0 * s * (1.0 - s) + floor(h1(j + 0.4 + n) * hi) * 8.0, sl = H * 4.0 * (1.0 - 2.0 * s) / d, e = abs(m.y - y) / sqrt(1.0 + sl * sl); if (s < 0.0 || s > 1.0) continue; o += mix(b, c, k) * (exp(-e * e * 90.0) * 1.7 + 0.28 * exp(-e * 3.5)) * smoothstep(life - 0.75, life - 0.02, s) * step(s, life); }
+            vec2 p = vec2(m.x, m.y + t * 0.9) / 0.7, g = floor(p); o += mix(b, c, h2(g + 3.0)) * step(0.8, h2(g + z)) * smoothstep(0.16, 0.0, length(fract(p) - 0.5)) * (0.5 + 0.5 * sin(t * 2.0 + h2(g) * 40.0)); }
+          else if (kind < 1.5) { float u = clamp(S.x / 7.0, 0.9, 2.2); vec2 p = m / u, g = floor(p), f = fract(p); float r = h2(g + z * 9.0), on = 0.5 + 0.5 * sin(t * 0.7 - g.y * 0.55 + g.x * 0.4 + r * 1.6), tr = smoothstep(0.03, -0.03, abs(f.x - 0.5) * 2.0 - (1.0 - f.y) * 0.94), in2 = smoothstep(0.03, -0.03, abs(f.x - 0.5) * 2.0 - (0.62 - f.y) * 0.94) * step(0.12, f.y); o = mix(a, a * 2.2, r); o = mix(o, mix(b, c, step(0.5, fract(g.y * 0.5))) * (0.18 + on), tr); o = mix(o, a, in2 * on); }
+          else if (kind < 2.5) { o = mix(a, b * 0.55, 0.5 + 0.5 * sin(m.y * 0.16 + m.x * 0.07 - t * 0.35)); o += c * 0.1 * vn(m * 0.3 + vec2(t * 0.2, 0.0)); bool tall = S.y > S.x * 0.9; float W = tall ? S.x * 0.92 : min(S.x * 0.86, S.y * 2.6), id = mod(floor(t / 16.0) + floor(sd), 4.0); vec2 p = (m - S.xy * 0.5) / W; float rowH = 0.32, rw = 0.0; if (tall) { p.y += t * 0.018; rw = floor(p.y / rowH + 0.5); p.y -= rw * rowH; } else if (S.x > W * 1.6) { p.x += t * 0.03; p.x -= floor(p.x / 1.1 + 0.5) * 1.1; }
+            id = mod(id + abs(rw), 4.0); vec2 q = vec2(p.x + 0.5, clamp(p.y * 4.0 + 0.5, 0.0, 1.0)); q.y = 1.0 - (id + 1.0 - q.y) * 0.25; float k = (p.x > -0.5 && p.x < 0.5) ? textureGrad(uWords, q, dx / W, dy / W).r : 0.0; o = mix(o, tall && mod(rw, 2.0) > 0.5 ? c : vec3(0.95), k); }
+          else if (kind < 3.5) { float v = m.x * 0.16 + sin(m.y * 0.22 + t * 0.45 + z * 6.0) * 1.3 + sin(m.y * 0.10 - t * 0.27 + m.x * 0.09) * 1.7, s = 0.5 + 0.5 * sin(v * 2.4), s2 = 0.5 + 0.5 * sin(v * 1.3 + 2.0 + m.y * 0.1); o = a + b * s * s * 0.75 + c * pow(s, 14.0) * 0.9 + mix(b, c, s2) * pow(s2, 4.0) * 0.3; }
+          else { o = mix(a, b * 0.3, 1.0 - m.y / S.y); for (int q = 0; q < 3; q++) { float k = float(q), u = 2.2 + k * 1.5; vec2 p = (m + vec2(sin(t * 0.3 + k) * 0.6, -t * (0.5 + 0.35 * k))) / u, g = floor(p); float r = h2(g + k * 7.0 + z * 13.0), d = length(fract(p) - 0.5 - 0.18 * vec2(sin(r * 30.0), cos(r * 41.0))); o += mix(b, c, h2(g + 1.5)) * (smoothstep(0.34 * r, 0.10 * r, d) * 0.75 + 0.5 * smoothstep(0.05, 0.0, abs(d - 0.3 * r))) * step(0.35, r) * (0.45 + 0.35 * sin(t + r * 20.0)); } }
+          return max(o, 0.0) * fade; }
+        void main(){ vec3 c = led(m, S.xy, S.z + sd, uTime); vec2 e = min(m, S.xy - m), g = abs(fract(m) - 0.5); c *= (1.0 - 0.10 * smoothstep(0.485, 0.5, max(g.x, g.y))) * smoothstep(0.0, 0.05, min(e.x, e.y)); gl_FragColor = vec4(c * mix(0.95, 1.45, uNight) + 0.004, 1.0);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+          #include <fog_fragment>
+        }` }),
+      // the shiny dark floor: the screen's colours seen in it (mirror ray to the wall, soft) and a wide soft glow
+      boulevard_screens_floor: new THREE.ShaderMaterial({ fog: false, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true, uniforms: uniforms(), vertexShader: 'varying vec2 q; varying vec3 S, w; varying vec2 N; varying float h0; void main(){ q = uv; S = color.rgb; h0 = normal.y; N = normalize((modelMatrix * vec4(normal.x, 0.0, normal.z, 0.0)).xz); vec4 p = modelMatrix * vec4(position, 1.0); w = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }',
+        fragmentShader: `uniform float uTime, uNight; varying vec2 q; varying vec3 S, w; varying vec2 N; varying float h0;
+        #include <common>
+        ${P.GLSL}
+        void main(){ vec3 V = w - cameraPosition; float dist = length(V); V /= dist; float kind, th, fade; show(floor(S.z), uTime, kind, th, fade); vec3 a, b, c; theme(th, a, b, c); float z = fract(S.z), rough = 0.75 + 0.5 * vn(w.xz * 0.35) * vn(w.xz * 1.7);
+          float dn = -dot(V.xz, N), tt = q.y / max(dn, 1e-3), h = -V.y * tt - h0, u = q.x + dot(V.xz, vec2(-N.y, N.x)) * tt, sf = 0.4 + tt * 0.10, sv = 0.6 + tt * 0.42; float hit = dn > 0.01 ? smoothstep(-sv, sv, h) * smoothstep(-sv, sv, S.y - h) * smoothstep(-sf, sf, u) * smoothstep(-sf, sf, S.x - u) : 0.0, fr = 0.07 + 0.55 * pow(1.0 - abs(V.y), 4.0);
+          vec3 col = mix(b, c, vn(vec2(u * 0.45 + z * 30.0, h * 0.16 - uTime * 0.35))) * (0.25 + 0.95 * vn(vec2(u * 0.8 + 9.0, h * 0.3 - uTime * 0.6))); float side = smoothstep(-3.0, 3.0, q.x) * smoothstep(-3.0, 3.0, S.x - q.x), wide = side * exp(-q.y * 0.16) * smoothstep(23.0, 12.0, q.y);
+          gl_FragColor = vec4((col * hit * fr * rough * smoothstep(23.0, 15.0, q.y) * smoothstep(-3.0, -0.5, q.x) * smoothstep(-3.0, -0.5, S.x - q.x) + mix(b, c, 0.35) * wide * 0.075) * fade * mix(0.10, 1.25, uNight) * exp(-dist * 0.004), 1.0);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }` }),
+    }
+  },
+  build(b, lod) {
+    const far = lod === 1, k = b('boulevard_screens_black'), led = b('boulevard_screens_led'), t = far ? k : b('boulevard_screens_trim'), sh = far ? k : b('boulevard_screens_shop'), G = 5.6
+    const screen = (p, q, n, w, y0, y1, prog, seed, out = 0.4) => { const a = [p[0] + n[0] * out, p[1] + n[1] * out], c = [q[0] + n[0] * out, q[1] + n[1] * out], H = y1 - y0, s = led.count; for (const [P, u, v] of [[a, 0, 0], [c, w, 0], [c, w, H], [a, 0, H]]) led.v(P[0], y0 + v, -P[1], w, H, prog, u, v, seed, 0, 0); led.tri(s, s + 1, s + 2); led.tri(s, s + 2, s + 3); return [a, c] }
+    for (const [R, h] of BLOCKS) { if (far) K.loft(k, R, 0, R, h); else { K.loft(k, R, G, R, h); K.cap(k, R, G, 0.6, true); K.ledge(k, R, h, 0.7, 0.25, 0.7); R.forEach((p, i) => { const q = R[(i + 1) % R.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]), m = Math.max(1, Math.round(l / 4.8)); for (let j = 0; j < m; j++) { const e = K.mix(p, q, j / m); k.box(e[0], 0, -e[1], 0.5, G, 0.5, 0, 0.8); const I0 = K.grow(R, -0.5), c = K.mix(I0[i], I0[(i + 1) % R.length], j / m), d = K.mix(I0[i], I0[(i + 1) % R.length], (j + 1) / m), id = Math.floor(Math.abs(Math.sin(p[0] * 3.1 + j * 7.7)) * 6), U = (id % 3) * 4.8, V = Math.floor(id / 3) * 5.6, sz = Math.min(1, l / m / 4.8); sh.quad(K.at(c, 0), K.at(d, 0), K.at(d, G), K.at(c, G), [(q[1] - p[1]) / l, 0, (q[0] - p[0]) / l], [U + 2.4 - 2.4 * sz, V, U + 2.4 + 2.4 * sz, V + 5.6]) } if (l > 8) K.strut(b('boulevard_screens_trim'), K.at(K.mix(p, q, 0.02), G + 0.12), K.at(K.mix(p, q, 0.98), G + 0.12), 0.14, 0.14, [0.75, 0.6, 0.42]) }) } K.cap(k, R, h - 0.5, 0.7) }
+    TOWERS.forEach(([R, h], i) => { K.loft(k, R, 0, R, h); K.cap(k, R, h, 0.7); if (far) return; for (let y = i ? 8 : 21; y < h - 1; y += 2.3) { K.loft(k, K.grow(R, 0.05), y, K.grow(R, 0.75), y + 0.25, 1.25); K.loft(k, K.grow(R, 0.75), y + 0.25, K.grow(R, 0.75), y + 1.25, 1.5); const a = K.grow(R, 0.75), c = K.grow(R, 0.05); R.forEach((_, j) => { const n = (j + 1) % 4; K.face(k, [K.at(a[j], y + 1.25), K.at(a[n], y + 1.25), K.at(c[n], y + 1.25), K.at(c[j], y + 1.25)], 1.6) }) } for (let q = 0; q < 9; q++) { const e = K.mix(R[1], R[2], (q + 0.5) / 9); t.box(e[0], h, -e[1], 0.25, 1.3, 0.25, 0, 0.12); t.box(e[0], h + 1.1, -e[1], 0.6, 0.45, 0.5, 0, 0.1) } }) // deep horizontal ribs and the row of spotlights on the roof
+    SCREENS.forEach((s, i) => { const { p, q, n, w } = edge(s), tower = s[0] === T1 || s[0] === T2, out = tower ? 1.0 : 0.45, seed = 0.13 + ((i * 0.618) % 0.8), [a, c] = screen(p, q, n, w, s[4], s[5], s[6], seed, out); if (far) return
+      const m = K.mix(a, c, 0.5), H = s[5] - s[4], ang = Math.atan2(c[1] - a[1], c[0] - a[0]); k.box(m[0] - n[0] * (out / 2 + 0.06), s[4] - 0.25, -(m[1] - n[1] * (out / 2 + 0.06)), w + 0.5, H + 0.5, out + 0.05, ang, 0.7)
+      if (tower) return; const f = b('boulevard_screens_floor'), o = f.count; for (const [u, d] of [[-3, 0.3], [w + 3, 0.3], [w + 3, 23], [-3, 23]]) { const e = [p[0] + (q[0] - p[0]) * (u / w) + n[0] * d, p[1] + (q[1] - p[1]) * (u / w) + n[1] * d]; f.v(e[0], 0.05, -e[1], n[0], s[4], -n[1], u, d, w, H, s[6] + seed) } f.tri(o, o + 2, o + 1); f.tri(o, o + 3, o + 2)
+      for (let g = 0; g < 3; g++) { const e = K.mix(a, c, (g + 0.5) / 3); t.box(e[0] + n[0] * 0.5, s[5] + 0.5, -(e[1] + n[1] * 0.5), 0.5, 0.4, 0.9, ang, 0.1) } })
+    PILLARS.forEach(([x, y, h], i) => { const a = i < 8 ? Math.PI / 2 : 0.408, T = [Math.cos(a), Math.sin(a)]; k.box(x, 0, -y, 3.6, h, 1.1, a, 0.8); for (const s of [-1, 1]) { const n = [T[1] * s, -T[0] * s], e = q => [x + n[0] * 0.55 + T[0] * 1.65 * q * s, y + n[1] * 0.55 + T[1] * 1.65 * q * s]; screen(e(-1), e(1), n, 3.3, 3.2, h - 0.4, 0, 0.2 + (i % 8) * 0.09, 0.06) } }) // screen front and back; those near the globe look towards it
+    if (far) return
+    const hedge = (x, y, l, a) => { t.box(x, 0, -y, l, 0.42, 1.5, a, 0.5); const m = Math.round(l / 0.8); for (let i = 0; i < m; i++) { const d = (i + 0.5) / m - 0.5, r = 0.5 + 0.25 * Math.sin(i * 2.3 + x); t.box(x + Math.cos(a) * d * l, 0.4, -y - Math.sin(a) * d * l, 0.86, 0.35 + r * 0.45, 1.15, a + i, [0.05, 0.1 + 0.03 * r, 0.035]) } }
+    for (const [R, i, fs] of [[A, 9, [0.12, 0.38]], [B, 8, [0.5, 0.8]], [B, 9, [0.5]], [C, 12, [0.5]], [C, 2, [0.2, 0.9]], [D, 14, [0.25]]]) for (const f of fs) { const e = edge([R, i, 0, 1]), p = K.mix(e.p, e.q, f); hedge(p[0] + e.n[0] * 1.2, p[1] + e.n[1] * 1.2, 5.6, Math.atan2(e.q[1] - e.p[1], e.q[0] - e.p[0])) } // low planters close to the walls
+  },
+}
